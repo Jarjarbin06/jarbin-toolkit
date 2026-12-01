@@ -151,12 +151,25 @@ class JarTest:
 
         if self.context.get("output", "show_test", True):
             status = self._get_status(test)
+            index = f"{idx:03d}"
+            name = self.tests[test_name].name.removeprefix('JT_')
+            path_name = f"{path} --- {test_name}"
+
+            width = (Console.Terminal.width() or 112) - 1
+
+            fixed = len(index) + 1 + len(name) + 2 + 2
+            max_path = width - fixed - 2
+            if len(path_name) > max_path:
+                path_name = ("..." + path_name[-(max_path - 3):]) if max_path > 3 else ""
+
+            dots = max(0, width - fixed - len(path_name))
+
             Console.Console.print(
-                f"{JarTest._C['DIM']}{idx:03d}{JarTest._C['RESET']} "
-                + f"{JarTest._C[status]}{self.tests[test_name].name.removeprefix('JT_')}  "
+                f"{JarTest._C['DIM']}{index}{JarTest._C['RESET']} "
+                + f"{JarTest._C[status]}{name}  "
                 + JarTest._C['RESET'] + JarTest._C['DIM']
-                + ("." * (115 - (8 + len(test_name))))
-                +f"  {path} --- {test_name}{JarTest._C['RESET']}"
+                + ("." * dots)
+                + f"  {path_name}{JarTest._C['RESET']}"
             )
 
         if not test.context.teardown():
