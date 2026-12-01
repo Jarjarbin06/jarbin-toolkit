@@ -174,13 +174,13 @@ class JarTest:
         status = self._get_status(test)
 
         Console.Console.print(
-            (("╠═" if status == "CRITIC" else "├ ") if status != "SUCCESS" else "│ ") + JarTest._C["DIM"] + f"{idx:03d}",
-            (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + f" {JarTest._C[status]}{JarTest._I[status]}{JarTest._C['RESET']} ",
-            (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C[status] + f"{JarTest._C['BOLD'] if status == 'CRITIC' else ''}{f" {(test.name if len(test.name) < 50 else (test.name[:50] + '...')).removeprefix('JT_')} ".center(50, ('=' if status == 'CRITIC' else ('─' if status == 'FAIL' else ' '))):40}",
-            (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["TIME"] + f"{f' {('0.000s' if status == 'CRITIC' or test.time == 0 else test.time_str)} '.center(15, ('═' if status == 'CRITIC' else ('─' if status == 'FAIL' else ' ')))}",
-            (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["RUN"] + f"{test.test_amount:03}",
-            (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["ERROR"] + f"{(f' {JarTest._C['BOLD']}{f'{test.error.error}: {test.error.message}' if isinstance(test.error, BaseJError) else test.error}' if status == 'CRITIC' else self._format_assertions(test))}",
-            (" │" if status in ["SUCCESS", "SKIP"] else ""),
+            JarTest._C["RESET"] + (("╠═" if status == "CRITIC" else "├ ") if status != "SUCCESS" else "│ ") + JarTest._C["DIM"] + f"{idx:03d}",
+            JarTest._C["RESET"] + (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + f" {JarTest._C[status]}{JarTest._I[status]}{JarTest._C['RESET']} ",
+            JarTest._C["RESET"] + (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C[status] + f"{JarTest._C['BOLD'] if status == 'CRITIC' else ''}{f" {(test.name if len(test.name) < 50 else (test.name[:50] + '...')).removeprefix('JT_')} ".center(50, ('=' if status == 'CRITIC' else ('─' if status == 'FAIL' else ' '))):40}",
+            JarTest._C["RESET"] + (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["TIME"] + f"{f' {('0.000s' if status == 'CRITIC' or test.time == 0 else test.time_str)} '.center(15, ('═' if status == 'CRITIC' else ('─' if status == 'FAIL' else ' ')))}",
+            JarTest._C["RESET"] + (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["RUN"] + f"{test.test_amount:03}",
+            JarTest._C["RESET"] + (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["ERROR"] + f"{(f' {JarTest._C['BOLD']}{f'{test.error.error}: {test.error.message}' if isinstance(test.error, BaseJError) else test.error}' if status == 'CRITIC' else self._format_assertions(test))}",
+            JarTest._C["RESET"] + (" │" if status in ["SUCCESS", "SKIP"] else ""),
             separator=""
         )
 
@@ -269,12 +269,12 @@ class JarTest:
 
                 Console.Console.print(f"┌{'─' * 5}┬{'─' * 5}┬{'─' * 52}┬{'─' * 17}┬{'─' * 5}┬{'─' * 21}┐")
                 Console.Console.print(
-                    f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}idx",
-                    f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}stt",
-                    f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{"name".center(50)}",
-                    f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{JarTest._C['TIME']}{'time'.center(15)}",
-                    f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{JarTest._C['RUN']}run",
-                    f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{JarTest._C['ERROR']}{'assertion/error'.center(20)}{JarTest._C['RESET']}│"
+                    JarTest._C["RESET"] + f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}idx",
+                    JarTest._C["RESET"] + f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}stt",
+                    JarTest._C["RESET"] + f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{"name".center(50)}",
+                    JarTest._C["RESET"] + f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{JarTest._C['TIME']}{'time'.center(15)}",
+                    JarTest._C["RESET"] + f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{JarTest._C['RUN']}run",
+                    JarTest._C["RESET"] + f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{JarTest._C['ERROR']}{'assertion/error'.center(20)}{JarTest._C['RESET']}│"
                 )
                 Console.Console.print(f"├{'─' * 5}┼{'─' * 5}┼{'─' * 52}┼{'─' * 17}┼{'─' * 5}┼{'─' * 21}┤")
 

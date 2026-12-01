@@ -11,7 +11,7 @@
 
 import os
 
-os.putenv("JARBIN_CONSOLE_NO_BANNER", "1")
+os.environ["JARBIN_CONSOLE_NO_BANNER"] = "1"
 
 from jarbin_toolkit_jartest.benchmark import Benchmark
 from jarbin_toolkit_jartest.assertion import Assertion
@@ -41,5 +41,5 @@ __all__ = [
 
 __author__ : str = 'Nathan Jarjarbin'
 __email__ : str = 'nathan.amaraggi@epitech.eu'
-__version__ : str = "0.3.0.1"
+__version__ : str = "0.3.0.2"
 __license__ : str = "GPL"
