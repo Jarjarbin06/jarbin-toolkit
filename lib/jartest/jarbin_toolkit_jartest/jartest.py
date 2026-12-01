@@ -30,17 +30,17 @@ class JarTest:
 
 
     _C: dict[str, str] = {
-        "TITLE": Text().f_color_foreground(ColorRGB(255, 160, 0)),
-        "ERROR": Text().f_color_foreground(ColorRGB(255, 0, 255)),
-        "TIME": Text().f_color_foreground(ColorRGB(0, 255, 255)),
-        "RUN": Text().f_color_foreground(ColorRGB(100, 100, 255)),
-        "SKIP": Text().f_color_foreground(ColorRGB(255, 255, 100)),
-        "SUCCESS": Text().f_color_foreground(ColorRGB(100, 255, 100)),
-        "FAIL": Text().f_color_foreground(ColorRGB(255, 100, 100)),
-        "CRITIC": Text().f_color_foreground(ColorRGB(255, 100, 100)),
-        "WHITE": Text().f_color_foreground(ColorRGB(255, 255, 255)),
-        "DIM": Text().f_color_foreground(ANSI.SGR.SGRAttribute.FAINT),
-        "BOLD": Text().f_color_foreground(ANSI.SGR.SGRAttribute.BOLD),
+        "TITLE": Text().f_color_foreground(ColorRGB(255, 160, 0), reset=False),
+        "ERROR": Text().f_color_foreground(ColorRGB(255, 0, 255), reset=False),
+        "TIME": Text().f_color_foreground(ColorRGB(0, 255, 255), reset=False),
+        "RUN": Text().f_color_foreground(ColorRGB(100, 100, 255), reset=False),
+        "SKIP": Text().f_color_foreground(ColorRGB(255, 255, 100), reset=False),
+        "SUCCESS": Text().f_color_foreground(ColorRGB(100, 255, 100), reset=False),
+        "FAIL": Text().f_color_foreground(ColorRGB(255, 100, 100), reset=False),
+        "CRITIC": Text().f_color_foreground(ColorRGB(255, 100, 100), reset=False),
+        "WHITE": Text().f_color_foreground(ColorRGB(255, 255, 255), reset=False),
+        "DIM": Text().f_color_foreground(ANSI.SGR.SGRAttribute.FAINT, reset=False),
+        "BOLD": Text().f_color_foreground(ANSI.SGR.SGRAttribute.BOLD, reset=False),
         "RESET": Text().f_style_reset()
     }
 

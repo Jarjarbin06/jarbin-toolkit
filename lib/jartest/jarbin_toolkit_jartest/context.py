@@ -23,14 +23,14 @@ class Context:
     _C = {
         "DIM": Text().f_style_faint(reset=False),
         "RESET": Text().f_style_reset(),
-        "TITLE": Text().f_color_foreground(ColorRGB(255, 160, 0)),
-        "KEY": Text().f_color_foreground(ColorRGB(255, 160, 0)),
-        "VALUE": Text().f_color_foreground(ColorRGB(0, 255, 255)),
-        "TYPE": Text().f_color_foreground(ColorRGB(100, 100, 255)),
-        "SUCCESS": Text().f_color_foreground(ColorRGB(100, 255, 100)),
-        "WARNING": Text().f_color_foreground(ColorRGB(255, 160, 0)),
-        "ERROR": Text().f_color_foreground(ColorRGB(255, 100, 100)),
-        "CRITICAL": Text().f_color_foreground(ColorRGB(255, 0, 255)),
+        "TITLE": Text().f_color_foreground(ColorRGB(255, 160, 0), reset=False),
+        "KEY": Text().f_color_foreground(ColorRGB(255, 160, 0), reset=False),
+        "VALUE": Text().f_color_foreground(ColorRGB(0, 255, 255), reset=False),
+        "TYPE": Text().f_color_foreground(ColorRGB(100, 100, 255), reset=False),
+        "SUCCESS": Text().f_color_foreground(ColorRGB(100, 255, 100), reset=False),
+        "WARNING": Text().f_color_foreground(ColorRGB(255, 160, 0), reset=False),
+        "ERROR": Text().f_color_foreground(ColorRGB(255, 100, 100), reset=False),
+        "CRITICAL": Text().f_color_foreground(ColorRGB(255, 0, 255), reset=False),
     }
 
 
