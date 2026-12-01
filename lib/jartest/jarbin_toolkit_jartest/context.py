@@ -14,23 +14,23 @@ import os
 import subprocess
 from shlex import split
 
-from jarbin_toolkit_console import Console, ANSI
+from jarbin_toolkit_console import Console, ColorRGB, Text
 
 
 class Context:
 
 
     _C = {
-        "DIM": ANSI.Color(ANSI.Color.C_FG_DARK).s,
-        "RESET": ANSI.Color(ANSI.Color.C_RESET).s,
-        "TITLE": ANSI.Color.rgb_fg(255, 160, 0).s,
-        "KEY": ANSI.Color.rgb_fg(255, 160, 0).s,
-        "VALUE": ANSI.Color.rgb_fg(0, 255, 255).s,
-        "TYPE": ANSI.Color.rgb_fg(100, 100, 255).s,
-        "SUCCESS": ANSI.Color.rgb_fg(100, 255, 100).s,
-        "WARNING": ANSI.Color.rgb_fg(255, 160, 0).s,
-        "ERROR": ANSI.Color.rgb_fg(255, 100, 100).s,
-        "CRITICAL": ANSI.Color.rgb_fg(255, 0, 255).s,
+        "DIM": Text().f_style_faint(reset=False),
+        "RESET": Text().f_style_reset(),
+        "TITLE": Text().f_color_foreground(ColorRGB(255, 160, 0)),
+        "KEY": Text().f_color_foreground(ColorRGB(255, 160, 0)),
+        "VALUE": Text().f_color_foreground(ColorRGB(0, 255, 255)),
+        "TYPE": Text().f_color_foreground(ColorRGB(100, 100, 255)),
+        "SUCCESS": Text().f_color_foreground(ColorRGB(100, 255, 100)),
+        "WARNING": Text().f_color_foreground(ColorRGB(255, 160, 0)),
+        "ERROR": Text().f_color_foreground(ColorRGB(255, 100, 100)),
+        "CRITICAL": Text().f_color_foreground(ColorRGB(255, 0, 255)),
     }
 
 
@@ -237,13 +237,13 @@ class Context:
         tab = "   " if jt_wide else "       "
 
         if self.get("output", "show_context", False):
-            Console.print(f"{Context._C["TITLE"]}{tab}Setup {Context._C["DIM"]}({'JarTest' if jt_wide else 'Benchmark'})")
+            Console.Console.print(f"{Context._C["TITLE"]}{tab}Setup {Context._C["DIM"]}({'JarTest' if jt_wide else 'Benchmark'})")
 
 
         self._save["env"] = dict(os.environ)
 
         if self.get("output", "show_context", False):
-            Console.print(
+            Console.Console.print(
                 f"{tab} - ENV | " + Context._C["VALUE"]
                 + "env saved"
             )
@@ -253,7 +253,7 @@ class Context:
             os.environ[env] = var
 
             if self.get("output", "show_context", False):
-                Console.print(
+                Console.Console.print(
                     f"{tab} - ENV | " + Context._C["VALUE"]
                     + f"{env} = {var}"
                 )
@@ -264,7 +264,7 @@ class Context:
                 process = subprocess.run(split(cmd[0]), capture_output=True)
 
                 if self.get("output", "show_context", False):
-                    Console.print(
+                    Console.Console.print(
                         f"{tab} - COMMAND"
                         + (Context._C["SUCCESS"] if not process.returncode else Context._C["ERROR"])
                         + f" ({process.returncode})" + Context._C["RESET"]
@@ -300,14 +300,14 @@ class Context:
         tab = "   " if jt_wide else "       "
 
         if self.get("output", "show_context", False):
-            Console.print(f"{Context._C["TITLE"]}{tab}Teardown {Context._C["DIM"]}({'JarTest' if jt_wide else 'Benchmark'})")
+            Console.Console.print(f"{Context._C["TITLE"]}{tab}Teardown {Context._C["DIM"]}({'JarTest' if jt_wide else 'Benchmark'})")
 
 
         os.environ.clear()
         os.environ.update(self._save["env"])
 
         if self.get("output", "show_context", False):
-            Console.print(
+            Console.Console.print(
                 f"{tab} - ENV | " + Context._C["VALUE"]
                 + "env restored"
             )
@@ -318,7 +318,7 @@ class Context:
                 process = subprocess.run(split(cmd[1]), capture_output=True)
 
                 if self.get("output", "show_context", False):
-                    Console.print(
+                    Console.Console.print(
                         f"{tab} - COMMAND"
                         + (Context._C["SUCCESS"] if not process.returncode else Context._C["ERROR"])
                         + f" ({process.returncode})" + Context._C["RESET"]

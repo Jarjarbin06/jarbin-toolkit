@@ -8,6 +8,8 @@
 # ============================================================================
 
 
+from enum import Enum
+
 from jarbin_toolkit_console.color import (
     Color256,
     ColorHEX,
@@ -38,6 +40,9 @@ class Color:
         ):
 
         SGR = self._get_sgr()  # pyright: ignore[reportAttributeAccessIssue]
+
+        if isinstance(color, Enum):
+            color = color.value
 
         if isinstance(color, Color256 | ColorRGB | ColorHEX):
             color = color.to_rgb() if isinstance(color, ColorHEX) else color
@@ -75,6 +80,9 @@ class Color:
         ):
 
         SGR = self._get_sgr()  # pyright: ignore[reportAttributeAccessIssue]
+
+        if isinstance(color, Enum):
+            color = color.value
 
         if isinstance(color, Color256 | ColorRGB | ColorHEX):
             color = color.to_rgb() if isinstance(color, ColorHEX) else color

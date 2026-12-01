@@ -14,8 +14,8 @@ from __future__ import annotations
 import inspect
 from typing import Any, Optional
 
-from jarbin_toolkit_error import BaseError
-from jarbin_toolkit_console import Console, ANSI, Text
+from jarbin_toolkit_error import BaseJError
+from jarbin_toolkit_console import Console, Text, ColorRGB, ANSI
 
 from jarbin_toolkit_jartest.assertion import AssertionResult
 from jarbin_toolkit_jartest.benchmark import Benchmark
@@ -30,18 +30,18 @@ class JarTest:
 
 
     _C: dict[str, str] = {
-        "TITLE": ANSI.Color.rgb_fg(255, 160, 0).s,
-        "ERROR": ANSI.Color.rgb_fg(255, 0, 255).s,
-        "TIME": ANSI.Color.rgb_fg(0, 255, 255).s,
-        "RUN": ANSI.Color.rgb_fg(100, 100, 255).s,
-        "SKIP": ANSI.Color.rgb_fg(255, 255, 100).s,
-        "SUCCESS": ANSI.Color.rgb_fg(100, 255, 100).s,
-        "FAIL": ANSI.Color.rgb_fg(255, 100, 100).s,
-        "CRITIC": ANSI.Color.rgb_fg(255, 100, 100).s,
-        "WHITE": ANSI.Color.rgb_fg(255, 255, 255).s,
-        "DIM": ANSI.Color(ANSI.Color.C_FG_DARK).s,
-        "BOLD": ANSI.Color(ANSI.Color.C_BOLD).s,
-        "RESET": ANSI.Color(ANSI.Color.C_RESET).s
+        "TITLE": Text().f_color_foreground(ColorRGB(255, 160, 0)),
+        "ERROR": Text().f_color_foreground(ColorRGB(255, 0, 255)),
+        "TIME": Text().f_color_foreground(ColorRGB(0, 255, 255)),
+        "RUN": Text().f_color_foreground(ColorRGB(100, 100, 255)),
+        "SKIP": Text().f_color_foreground(ColorRGB(255, 255, 100)),
+        "SUCCESS": Text().f_color_foreground(ColorRGB(100, 255, 100)),
+        "FAIL": Text().f_color_foreground(ColorRGB(255, 100, 100)),
+        "CRITIC": Text().f_color_foreground(ColorRGB(255, 100, 100)),
+        "WHITE": Text().f_color_foreground(ColorRGB(255, 255, 255)),
+        "DIM": Text().f_color_foreground(ANSI.SGR.SGRAttribute.FAINT),
+        "BOLD": Text().f_color_foreground(ANSI.SGR.SGRAttribute.BOLD),
+        "RESET": Text().f_style_reset()
     }
 
     _I: dict[str, str] = {
@@ -108,7 +108,7 @@ class JarTest:
 
         msg = (f"{a.message}" if a.message else "") + (" | " if a.message and a.values else "") + (f"{a.values[0]!r} {a.meta.get('operator', '?')} {repr(a.values[1]) if len(a.values) == 2 else ""} " if a.values else "") + "(failed)"
 
-        if len(msg) > (len(Console) - 10) - 100:
+        if len(msg) > ((Console.Terminal.width() or 60) - 10) - 100:
             msg = (f"{a.message} | " if a.message else "") + f"A {a.meta.get('operator', '?')}{' B' if len(a.values) == 2 else ""} (failed)"
 
         return f"{msg}"
@@ -140,7 +140,7 @@ class JarTest:
         test = self.tests[test_name]
 
         if not test.context.setup():
-            Console.print(f"{JarTest._C['FAIL']}Failed to setup test {JarTest._I['FAIL']}")
+            Console.Console.print(f"{JarTest._C['FAIL']}Failed to setup test {JarTest._I['FAIL']}")
             test.skip()
             return
 
@@ -151,7 +151,7 @@ class JarTest:
 
         if self.context.get("output", "show_test", True):
             status = self._get_status(test)
-            Console.print(
+            Console.Console.print(
                 f"{JarTest._C['DIM']}{idx:03d}{JarTest._C['RESET']} "
                 + f"{JarTest._C[status]}{self.tests[test_name].name.removeprefix('JT_')}  "
                 + JarTest._C['RESET'] + JarTest._C['DIM']
@@ -160,7 +160,7 @@ class JarTest:
             )
 
         if not test.context.teardown():
-            Console.print(f"{JarTest._C['FAIL']}Failed to teardown test {JarTest._I['FAIL']}")
+            Console.Console.print(f"{JarTest._C['FAIL']}Failed to teardown test {JarTest._I['FAIL']}")
             test.skip()
             return
 
@@ -173,13 +173,13 @@ class JarTest:
 
         status = self._get_status(test)
 
-        Console.print(
+        Console.Console.print(
             (("╠═" if status == "CRITIC" else "├ ") if status != "SUCCESS" else "│ ") + JarTest._C["DIM"] + f"{idx:03d}",
             (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + f" {JarTest._C[status]}{JarTest._I[status]}{JarTest._C['RESET']} ",
             (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C[status] + f"{JarTest._C['BOLD'] if status == 'CRITIC' else ''}{f" {(test.name if len(test.name) < 50 else (test.name[:50] + '...')).removeprefix('JT_')} ".center(50, ('=' if status == 'CRITIC' else ('─' if status == 'FAIL' else ' '))):40}",
             (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["TIME"] + f"{f' {('0.000s' if status == 'CRITIC' or test.time == 0 else test.time_str)} '.center(15, ('═' if status == 'CRITIC' else ('─' if status == 'FAIL' else ' ')))}",
             (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["RUN"] + f"{test.test_amount:03}",
-            (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["ERROR"] + f"{(f' {JarTest._C['BOLD']}{f'{test.error.error}: {test.error.message}' if isinstance(test.error, BaseError) else test.error}' if status == 'CRITIC' else self._format_assertions(test))}",
+            (("═╬═" if status == "CRITIC" else " ┼ ") if status != "SUCCESS" else " │ ") + JarTest._C["ERROR"] + f"{(f' {JarTest._C['BOLD']}{f'{test.error.error}: {test.error.message}' if isinstance(test.error, BaseJError) else test.error}' if status == 'CRITIC' else self._format_assertions(test))}",
             (" │" if status in ["SUCCESS", "SKIP"] else ""),
             separator=""
         )
@@ -203,17 +203,18 @@ class JarTest:
 
         _visited.add(id(self))
 
-        term_width, term_height = Console.get_size()
+        term_width, term_height = Console.Terminal.size() or (60, 60)
+        term_width, term_height = term_width - 10, term_height - 10
         line = JarTest._C["TITLE"] + ("-" * term_width)
 
         if is_main and self.context.get("output", "show_test", True):
-            Console.print(line)
-            Console.print(JarTest._C["TITLE"] + "─── JarTest ───".center(term_width))
-            Console.print(line)
-            Console.print(JarTest._C["TITLE"] + "─── TESTS ───".center(112, "="))
+            Console.Console.print(line)
+            Console.Console.print(JarTest._C["TITLE"] + "─── JarTest ───".center(term_width))
+            Console.Console.print(line)
+            Console.Console.print(JarTest._C["TITLE"] + "─── TESTS ───".center(112, "="))
 
         if not self.context.setup(jt_wide=True):
-            Console.print(f"{JarTest._C['FAIL']}Failed to setup JarTest {JarTest._I['FAIL']}")
+            Console.Console.print(f"{JarTest._C['FAIL']}Failed to setup JarTest {JarTest._I['FAIL']}")
             self.skip()
 
         for name, test in self.tests.items():
@@ -238,7 +239,7 @@ class JarTest:
             )
 
         if not self.context.teardown(jt_wide=True):
-            Console.print(f"{JarTest._C['FAIL']}Failed to teardown JarTest {JarTest._I['FAIL']}")
+            Console.Console.print(f"{JarTest._C['FAIL']}Failed to teardown JarTest {JarTest._I['FAIL']}")
 
         return idx
 
@@ -247,7 +248,6 @@ class JarTest:
             self,
             **kwargs
         ) -> int :
-
         kw_n = int(kwargs.get("n", 1))
         e_success, e_failure, e_critic = 0, 1, 84
         results: list[tuple[int, JarTest, str, Benchmark]] = []
@@ -256,19 +256,19 @@ class JarTest:
             self._run_tests(kw_n, results, 0, self._name, True)
 
         except KeyboardInterrupt:
-            Console.print(ANSI.Line.clear_line() + Text.Format.apply(f"\n-- interrupt (^C) -- {JarTest._I["CRITIC"]}", JarTest._C["CRITIC"]))
+            Console.Console.print(ANSI.Screen.ScreenErase.erase_line() + Text(f"\n{JarTest._C["CRITIC"]}-- interrupt (^C) -- {JarTest._I["CRITIC"]}").f_style_reset())
             return e_critic
 
         except SystemExit as err:
-            Console.print(ANSI.Line.clear_line() + Text.Format.apply(f"\n-- exit (sys-exit): {err} -- {JarTest._I["FAIL"]}", JarTest._C["FAIL"]))
+            Console.Console.print(ANSI.Screen.ScreenErase.erase_line() + Text(f"\n{JarTest._C["FAIL"]}-- exit (sys-exit): {err} -- {JarTest._I["FAIL"]}").f_style_reset())
             return e_failure
 
         else:
             if self.context.get("output", "show_result", True):
-                Console.print(JarTest._C["TITLE"] + "─── RESULTS ───".center(112, "="))
+                Console.Console.print(JarTest._C["TITLE"] + "─── RESULTS ───".center(112, "="))
 
-                Console.print(f"┌{'─' * 5}┬{'─' * 5}┬{'─' * 52}┬{'─' * 17}┬{'─' * 5}┬{'─' * 21}┐")
-                Console.print(
+                Console.Console.print(f"┌{'─' * 5}┬{'─' * 5}┬{'─' * 52}┬{'─' * 17}┬{'─' * 5}┬{'─' * 21}┐")
+                Console.Console.print(
                     f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}idx",
                     f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}stt",
                     f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{"name".center(50)}",
@@ -276,16 +276,16 @@ class JarTest:
                     f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{JarTest._C['RUN']}run",
                     f"│ {JarTest._C['BOLD'] + JarTest._C['WHITE']}{JarTest._C['ERROR']}{'assertion/error'.center(20)}{JarTest._C['RESET']}│"
                 )
-                Console.print(f"├{'─' * 5}┼{'─' * 5}┼{'─' * 52}┼{'─' * 17}┼{'─' * 5}┼{'─' * 21}┤")
+                Console.Console.print(f"├{'─' * 5}┼{'─' * 5}┼{'─' * 52}┼{'─' * 17}┼{'─' * 5}┼{'─' * 21}┤")
 
                 for idx, jt, name, bm in results:
                     if bm.context.get("output", "show_result", True):
                         jt._show_results(bm, idx)
 
-                Console.print(f"└{'─' * 5}┴{'─' * 5}┴{'─' * 52}┴{'─' * 17}┴{'─' * 5}┴{'─' * 21}┘")
+                Console.Console.print(f"└{'─' * 5}┴{'─' * 5}┴{'─' * 52}┴{'─' * 17}┴{'─' * 5}┴{'─' * 21}┘")
 
             if self.context.get("output", "show_test", True) or self.context.get("output", "show_result", True) or self.context.get("output", "show_output", True):
-                Console.print(ANSI.Line.clear_line() + Text.Format.apply(f"\n-- end -- {JarTest._I["SUCCESS"]}", JarTest._C["WHITE"]))
+                Console.Console.print(ANSI.Screen.ScreenErase.erase_line() + Text(f"\n{JarTest._C["WHITE"]}-- end -- {JarTest._I["SUCCESS"]}").f_style_reset())
 
             for test in self.tests.values():
                 if self._get_status(test) == "FAIL":

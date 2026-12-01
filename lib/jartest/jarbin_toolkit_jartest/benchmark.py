@@ -13,7 +13,7 @@ from types import TracebackType
 from typing import Callable, Any, Optional
 
 from jarbin_toolkit_jartest.assertion import AssertionResult
-from jarbin_toolkit_error import BaseError
+from jarbin_toolkit_error import BaseJError
 
 from jarbin_toolkit_jartest.context import Context
 from jarbin_toolkit_jartest.show import Show
@@ -32,7 +32,7 @@ class Benchmark:
         ) -> None :
         self._time : list[Optional[float | int]] = []
         self._assertion : list[Optional[list[AssertionResult]]] = []
-        self._error : list[Exception | BaseError | None] = []
+        self._error : list[Exception | BaseJError | None] = []
         self._traceback : list[Optional[list[Optional[TracebackType]]]] = []
         self._result : list[Optional[Any]] = []
         self._test : Callable[[], None] = test
@@ -289,7 +289,7 @@ class Benchmark:
         exception = None
         assertions: list = []
 
-        sw = StopWatch(True)
+        sw = StopWatch(start=True)
 
         try:
             with AssertionContext() as collected:

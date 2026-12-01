@@ -13,9 +13,8 @@ from __future__ import annotations
 
 import inspect
 
-from jarbin_toolkit_console import Console, ANSI
-from jarbin_toolkit_console.Text import Text
-from jarbin_toolkit_error import BaseError
+from jarbin_toolkit_console import Console, ANSI, Text, ColorRGB, Animation
+from jarbin_toolkit_error import BaseJError
 
 
 class MetaShow(type):
@@ -251,7 +250,7 @@ class MetaException(type):
 
     def __call__(
             cls,
-            exception: BaseException | BaseError
+            exception: BaseException | BaseJError
         ) -> None:
         Show._print(
             Show._C["ERROR"]
@@ -276,7 +275,7 @@ class MetaException(type):
             + "Message"
             + Show._C["RESET"]
             + " │ "
-            + exception.message if isinstance(exception, BaseError) else str(exception),
+            + exception.message if isinstance(exception, BaseJError) else str(exception),
             end="\n"
         )
 
@@ -399,7 +398,7 @@ class MetaAssertion(type):
         )
 
         if result.location is not None:
-            location = Text.file_link(*result.location).s
+            location = ANSI.OSC.OSCFileLink.open(result.location[0]) + f"{result.location[0]}, line {result.location[1]}" + ANSI.OSC.OSCFileLink.close()
 
             Show._print(
                 Show._C["KEY"]
@@ -466,16 +465,16 @@ class Show(metaclass=MetaShow):
 
 
     _C = {
-        "DIM": ANSI.Color(ANSI.Color.C_FG_DARK).s,
-        "RESET": ANSI.Color(ANSI.Color.C_RESET).s + ANSI.Color(ANSI.Color.C_FG_DARK).s,
-        "TITLE": ANSI.Color(ANSI.Color.C_FG_DARK).s + ANSI.Color.rgb_fg(255, 160, 0).s,
-        "KEY": ANSI.Color(ANSI.Color.C_FG_DARK).s + ANSI.Color.rgb_fg(255, 160, 0).s,
-        "VALUE": ANSI.Color(ANSI.Color.C_FG_DARK).s + ANSI.Color.rgb_fg(0, 255, 255).s,
-        "TYPE": ANSI.Color(ANSI.Color.C_FG_DARK).s + ANSI.Color.rgb_fg(100, 100, 255).s,
-        "SUCCESS": ANSI.Color(ANSI.Color.C_FG_DARK).s + ANSI.Color.rgb_fg(100, 255, 100).s,
-        "WARNING": ANSI.Color(ANSI.Color.C_FG_DARK).s + ANSI.Color.rgb_fg(255, 160, 0).s,
-        "ERROR": ANSI.Color(ANSI.Color.C_FG_DARK).s + ANSI.Color.rgb_fg(255, 100, 100).s,
-        "CRITICAL": ANSI.Color(ANSI.Color.C_FG_DARK).s + ANSI.Color.rgb_fg(255, 0, 255).s,
+        "DIM": Text().f_style_faint(reset=False),
+        "RESET": Text().f_style_reset() + Text().f_style_faint(reset=False),
+        "TITLE": Text().f_style_faint(reset=False) + Text().f_color_foreground(ColorRGB(255, 160, 0)),
+        "KEY": Text().f_style_faint(reset=False) + Text().f_color_foreground(ColorRGB(255, 160, 0)),
+        "VALUE": Text().f_style_faint(reset=False) + Text().f_color_foreground(ColorRGB(0, 255, 255)),
+        "TYPE": Text().f_style_faint(reset=False) + Text().f_color_foreground(ColorRGB(100, 100, 255)),
+        "SUCCESS": Text().f_style_faint(reset=False) + Text().f_color_foreground(ColorRGB(100, 255, 100)),
+        "WARNING": Text().f_style_faint(reset=False) + Text().f_color_foreground(ColorRGB(255, 160, 0)),
+        "ERROR": Text().f_style_faint(reset=False) + Text().f_color_foreground(ColorRGB(255, 100, 100)),
+        "CRITICAL": Text().f_style_faint(reset=False) + Text().f_color_foreground(ColorRGB(255, 0, 255)),
     }
 
 
@@ -541,11 +540,11 @@ class Show(metaclass=MetaShow):
                     f"{test_name.removeprefix('JT_')} --- output ---"
                 )
 
-                Console.print(
-                    Show._C["TITLE"]
-                    + title.center(width, "-"),
-                    separator="",
-                    start="\n"
+                Console.Console.print(
+                    "\n",
+                    Show._C["TITLE"],
+                    title.center(width, "-"),
+                    separator=""
                 )
 
         if end is None:
@@ -689,7 +688,7 @@ class Show(metaclass=MetaShow):
                     _format(value)
                 )
 
-        Console.print(
+        Console.Console.print(
             (Show._C["DIM"] + "│ " + Show._C["RESET"] if show_start else "")
             + f"\n{Show._C['DIM']}│ {Show._C['RESET']}".join(lines),
             end=end,
@@ -706,7 +705,7 @@ class Show(metaclass=MetaShow):
         if not Show._printing:
             return
 
-        Console.print(
+        Console.Console.print(
             Show._C["TITLE"]
             + "-" * 112,
             separator="",
@@ -730,7 +729,7 @@ class Show(metaclass=MetaShow):
         else:
             Show._print("JarTest successfully fetched tests.", end="\n", forced=True)
 
-        Console.print("\n\n")
+        Console.Console.print("\n\n")
 
 
     class Log(metaclass=MetaLog):
@@ -852,14 +851,8 @@ class Show(metaclass=MetaShow):
                 percent_style: str = "mix",
                 percent_position: str = "a"
             ) -> None:
-
-            from jarbin_toolkit_console.Animation.progressbar import ProgressBar
-
-            self.bar = ProgressBar(
-                length,
-                percent_style=percent_style,
-                percent_position=percent_position
-            )
+            self.bar = Animation.Progress()
+            self.renderer = Animation.ProgressRenderer()
 
             self._started = False
 
@@ -868,46 +861,43 @@ class Show(metaclass=MetaShow):
                 percent: int
             ) -> None:
 
-            self.bar.update(percent)
+            self.bar.set(percent)
 
             if not self._started:
                 self._started = True
 
                 Show._print(
-                    self.bar.render(
-                        color=Show._C["VALUE"]
-                    )
+                    Show._C["VALUE"] +
+                    self.renderer.render(self.bar)
                 )
 
                 return
 
             Show._print(
-                ANSI.Cursor.previous(),
+                ANSI.Cursor.CursorPosition.previous_line(),
                 end=""
             )
 
             Show._print(
-                self.bar.render(
-                    color=Show._C["VALUE"]
-                )
+                Show._C["VALUE"] +
+                self.renderer.render(self.bar)
             )
 
         def finish(
                 self
             ) -> None:
 
-            self.bar.update(100)
+            self.bar.set(100)
 
             if self._started:
                 Show._print(
-                    ANSI.Cursor.previous(),
+                    ANSI.Cursor.CursorPosition.previous_line(),
                     end=""
                 )
 
             Show._print(
-                self.bar.render(
-                    color=Show._C["SUCCESS"]
-                )
+                Show._C["SUCCESS"] +
+                self.renderer.render(self.bar)
             )
 
             self._started = False

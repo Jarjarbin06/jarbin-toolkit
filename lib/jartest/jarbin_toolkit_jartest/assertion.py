@@ -14,7 +14,7 @@ from typing import Any
 import inspect
 from pathlib import Path
 
-from jarbin_toolkit_error import Error
+from jarbin_toolkit_error import JErrorType
 
 from jarbin_toolkit_jartest.show import Show
 
@@ -176,7 +176,7 @@ class Assertion(metaclass=MetaAssertion):
         ) -> AssertionResult:
 
         if type(a) != type(b):
-            raise Error.ErrorType("types mismatches (type(a) != type(b))")
+            raise JErrorType("types mismatches (type(a) != type(b))")
 
         passed = (a == b)
 
@@ -211,7 +211,7 @@ class Assertion(metaclass=MetaAssertion):
         ) -> AssertionResult:
 
         if type(a) != type(b):
-            raise Error.ErrorType("types mismatches (type(a) != type(b))")
+            raise JErrorType("types mismatches (type(a) != type(b))")
 
         passed = (a != b)
 
