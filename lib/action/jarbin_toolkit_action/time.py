@@ -3,7 +3,6 @@
 #
 # Package      : Action
 # File         : time.py
-# Class        : ActionTimer
 #
 # Author       : Jarjarbin06
 # ============================================================================
@@ -23,7 +22,6 @@ class ActionTimer(StopWatch):
         ):
 
         return super().elapsed()
-
 
 
 __all__ = [

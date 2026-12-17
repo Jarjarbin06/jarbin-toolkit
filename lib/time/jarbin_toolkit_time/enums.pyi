@@ -4,7 +4,6 @@ from enum import (
 )
 from typing import final
 
-
 @final
 class StopWatchState(IntEnum):
     """
@@ -263,7 +262,7 @@ class TimeFormat(StrEnum):
     WEEK_OF_YEAR_WITH_DAY: str
 
 
-__all__ = [
+__all__: list[str] = [
     'StopWatchState',
     'TimeFormat',
 ]

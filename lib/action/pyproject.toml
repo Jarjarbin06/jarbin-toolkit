@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jarbin-toolkit-action"
-version = "1.0.0.0"
+version = "1.0.0.2"
 description = "Action tool (Save / Call / etc...)"
 authors = [
     { name = "Nathan Jarjarbin", email = "nathan.amaraggi@epitech.eu" }
@@ -15,7 +15,7 @@ license = "GPL-3.0-or-later"
 
 dependencies = [
     "jarbin-toolkit-error>=1.0.0.0,<1.1.0.0",
-    "jarbin_toolkit_time>=1.0.0.0,<1.1.0.0",
+    "jarbin-toolkit-time>=1.0.0.0,<1.1.0.0",
 ]
 
 classifiers = [
@@ -41,4 +41,3 @@ local_scheme = "dirty-tag"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["jarbin_toolkit_action*"]
-

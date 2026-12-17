@@ -1,13 +1,12 @@
 from enum import IntEnum
 from typing import final
 
-
 @final
 class ActionStatus(IntEnum):
     """
         Action status enum
         (IntEnum)
-    
+
         Attributes
         ----------
         INACTIVE : int
@@ -62,4 +61,7 @@ class ActionAsync(IntEnum):
     FAILED: int
 
 
-__all__: list[str]
+__all__: list[str] = [
+    'ActionAsync',
+    'ActionStatus',
+]

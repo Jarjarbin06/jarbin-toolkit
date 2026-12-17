@@ -9,6 +9,10 @@
 #############################
 
 
+import os
+
+os.environ["JARBIN_CONSOLE_NO_BANNER"] = "1"
+
 from jarbin_toolkit_jartest.benchmark import Benchmark
 from jarbin_toolkit_jartest.assertion import Assertion
 from jarbin_toolkit_jartest.get import Get
@@ -22,7 +26,7 @@ env = Context.Decorators.env
 command = Context.Decorators.command
 
 
-__all__ : list[str] = [
+__all__ = [
     'JarTest',
     'Benchmark',
     'Assertion',
@@ -37,5 +41,5 @@ __all__ : list[str] = [
 
 __author__ : str = 'Nathan Jarjarbin'
 __email__ : str = 'nathan.amaraggi@epitech.eu'
-__version__ : str = "0.2.2.3"
+__version__ : str = "0.3.0.3"
 __license__ : str = "GPL"

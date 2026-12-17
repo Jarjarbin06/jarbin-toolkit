@@ -1,16 +1,41 @@
 # ============================================================================
 # JARBIN-TOOLKIT
 #
-# Package      : Error/python
+# Package      : Error/exceptions
 # File         : general.py
 #
 # Author       : Jarjarbin06
 # ============================================================================
 
 
-from jarbin_toolkit_error.exceptions.exceptions import JException
 from jarbin_toolkit_error.empty_field import EmptyField
 from jarbin_toolkit_error.enums import FormatType
+from jarbin_toolkit_error.exceptions.exceptions import JException
+
+
+class JErrorOS(JException):
+
+
+    def __init__(
+            self,
+            message = EmptyField,
+            *,
+            format = FormatType.TRACEBACK,
+            link = None,
+            do_raise = False,
+        ):
+
+        msg = ""
+
+        if message is not EmptyField:
+            msg += f"\n  → {message}"
+
+        super().__init__(
+            msg,
+            format = format,
+            link = link,
+            do_raise = do_raise
+        )
 
 
 class JErrorRuntime(JException):
@@ -130,8 +155,9 @@ class JErrorSystem(JException):
 
 
 __all__ = [
-    'JErrorRuntime',
     'JErrorNotImplemented',
+    'JErrorOS',
     'JErrorRecursion',
+    'JErrorRuntime',
     'JErrorSystem',
 ]

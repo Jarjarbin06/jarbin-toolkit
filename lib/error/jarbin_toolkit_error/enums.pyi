@@ -1,10 +1,8 @@
 from enum import StrEnum
 from typing import (
     Self,
-    Optional,
     final,
 )
-
 
 @final
 class FormatType(StrEnum):
@@ -38,7 +36,7 @@ class FormatType(StrEnum):
     def _missing_(
             cls,
             value: object
-        ) -> Optional[Self]:
+        ) -> Self | None:
         ...
 
 
@@ -82,4 +80,7 @@ class ErrorColor(StrEnum):
     WARNING_BACKGROUND: str
 
 
-__all__: list[str]
+__all__: list[str] = [
+    'ErrorColor',
+    'FormatType',
+]
